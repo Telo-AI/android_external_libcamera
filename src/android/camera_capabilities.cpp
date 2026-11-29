@@ -548,6 +548,21 @@ int CameraCapabilities::initializeStreamConfigurations()
 	}
 	cameraResolutions.push_back(maxRes);
 
+	/*
+	 * Applications pick sizes by aspect ratio, so add the largest 4:3 and
+	 * 16:9 sizes that fit, as the maximum may have neither.
+	 */
+	static constexpr std::array<std::pair<unsigned int, unsigned int>, 2> aspectRatios{ {
+		{ 4, 3 },
+		{ 16, 9 },
+	} };
+	for (const auto &[num, den] : aspectRatios) {
+		const unsigned int unit = num * 8;
+		const unsigned int width =
+			std::min(maxRes.width, maxRes.height * num / den) / unit * unit;
+		cameraResolutions.push_back({ width, width / num * den });
+	}
+
 	/* Remove duplicated entries from the list of supported resolutions. */
 	std::sort(cameraResolutions.begin(), cameraResolutions.end());
 	auto last = std::unique(cameraResolutions.begin(), cameraResolutions.end());
