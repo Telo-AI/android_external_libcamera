@@ -959,6 +959,7 @@ public:
 	CameraSensorHelperS5k5e9()
 	{
 		gain_ = AnalogueGainLinear{ 1, 0, 0, 32 };
+		exposureMargin_ = 8;
 	}
 };
 REGISTER_CAMERA_SENSOR_HELPER("s5k5e9", CameraSensorHelperS5k5e9)
