@@ -55,6 +55,8 @@ int CameraHalConfig::Private::parseConfigFile(File &file,
 	 *   "camera0 id":
 	 *     location: value
 	 *     rotation: value
+	 *     aperture: value (optional f-number)
+	 *     focal-length: value (optional, in millimetres)
 	 *     ...
 	 *
 	 *   "camera1 id":
@@ -105,6 +107,9 @@ int CameraHalConfig::Private::parseCameraConfigData(const std::string &cameraId,
 	/* Parse property "rotation" */
 	if (parseRotation(cameraObject, cameraConfigData))
 		return -EINVAL;
+
+	cameraConfigData.aperture = cameraObject["aperture"].get<float>(0.0f);
+	cameraConfigData.focalLength = cameraObject["focal-length"].get<float>(0.0f);
 
 	return 0;
 }

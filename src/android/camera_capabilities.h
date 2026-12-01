@@ -26,9 +26,11 @@ public:
 	CameraCapabilities() = default;
 
 	int initialize(std::shared_ptr<libcamera::Camera> camera,
-		       int orientation, int facing);
+		       int orientation, int facing,
+		       float aperture, float focalLength);
 
 	CameraMetadata *staticMetadata() const { return staticMetadata_.get(); }
+	float focalLength() const { return focalLength_; }
 	libcamera::PixelFormat toPixelFormat(int format) const;
 	bool needConversion(int format) const;
 	std::pair<libcamera::PixelFormat, libcamera::PixelFormat>
@@ -73,6 +75,8 @@ private:
 
 	int facing_;
 	int orientation_;
+	float aperture_;
+	float focalLength_;
 	bool rawStreamAvailable_;
 	int64_t maxFrameDuration_;
 	camera_metadata_enum_android_info_supported_hardware_level hwLevel_;

@@ -413,11 +413,14 @@ void CameraCapabilities::computeHwLevel(
 }
 
 int CameraCapabilities::initialize(std::shared_ptr<Camera> camera,
-				   int orientation, int facing)
+				   int orientation, int facing,
+				   float aperture, float focalLength)
 {
 	camera_ = camera;
 	orientation_ = orientation;
 	facing_ = facing;
+	aperture_ = aperture > 0 ? aperture : 2.53 / 100;
+	focalLength_ = focalLength > 0 ? focalLength : 1;
 	rawStreamAvailable_ = false;
 	maxFrameDuration_ = 0;
 
@@ -1363,7 +1366,7 @@ int CameraCapabilities::initializeStaticMetadata()
 
 	/* Lens static metadata. */
 	std::vector<float> lensApertures = {
-		2.53 / 100,
+		aperture_,
 	};
 	staticMetadata_->addEntry(ANDROID_LENS_INFO_AVAILABLE_APERTURES,
 				  lensApertures);
@@ -1384,7 +1387,7 @@ int CameraCapabilities::initializeStaticMetadata()
 	staticMetadata_->addEntry(ANDROID_LENS_FACING, lensFacing);
 
 	std::vector<float> lensFocalLengths = {
-		1,
+		focalLength_,
 	};
 	staticMetadata_->addEntry(ANDROID_LENS_INFO_AVAILABLE_FOCAL_LENGTHS,
 				  lensFocalLengths);
@@ -1755,8 +1758,7 @@ std::unique_ptr<CameraMetadata> CameraCapabilities::requestTemplatePreview() con
 	uint8_t controlMode = ANDROID_CONTROL_MODE_AUTO;
 	requestTemplate->addEntry(ANDROID_CONTROL_MODE, controlMode);
 
-	float lensAperture = 2.53 / 100;
-	requestTemplate->addEntry(ANDROID_LENS_APERTURE, lensAperture);
+	requestTemplate->addEntry(ANDROID_LENS_APERTURE, aperture_);
 
 	uint8_t opticalStabilization = ANDROID_LENS_OPTICAL_STABILIZATION_MODE_OFF;
 	requestTemplate->addEntry(ANDROID_LENS_OPTICAL_STABILIZATION_MODE,

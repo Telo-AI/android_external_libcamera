@@ -15,6 +15,8 @@
 struct CameraConfigData {
 	int facing = -1;
 	int rotation = -1;
+	float aperture = 0.0f;
+	float focalLength = 0.0f;
 };
 
 class CameraHalConfig final : public libcamera::Extensible

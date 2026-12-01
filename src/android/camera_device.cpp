@@ -430,7 +430,9 @@ int CameraDevice::initialize(const CameraConfigData *cameraConfigData)
 		orientation_ = 0;
 	}
 
-	return capabilities_.initialize(camera_, orientation_, facing_);
+	return capabilities_.initialize(camera_, orientation_, facing_,
+					cameraConfigData ? cameraConfigData->aperture : 0,
+					cameraConfigData ? cameraConfigData->focalLength : 0);
 }
 
 /*
@@ -1629,8 +1631,7 @@ CameraDevice::getResultMetadata(const Camera3RequestDescriptor &descriptor) cons
 	if (settings.getEntry(ANDROID_LENS_APERTURE, &entry))
 		resultMetadata->addEntry(ANDROID_LENS_APERTURE, entry.data.f, 1);
 
-	float focal_length = 1.0;
-	resultMetadata->addEntry(ANDROID_LENS_FOCAL_LENGTH, focal_length);
+	resultMetadata->addEntry(ANDROID_LENS_FOCAL_LENGTH, capabilities_.focalLength());
 
 	value = ANDROID_LENS_STATE_STATIONARY;
 	resultMetadata->addEntry(ANDROID_LENS_STATE, value);
