@@ -35,8 +35,9 @@ public:
 		 */
 		double sum = 0;
 
+		/* Count each bin at its center, which dark frames depend on */
 		for (size_t i = 0; i < yHist_.bins(); i++)
-			sum += std::min<double>(yHist_.bins(), i * gain) * yHist_[i];
+			sum += std::min<double>(yHist_.bins(), (i + 0.5) * gain) * yHist_[i];
 
 		return sum / yHist_.total() / yHist_.bins();
 	}
