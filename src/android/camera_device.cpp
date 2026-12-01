@@ -1528,7 +1528,7 @@ CameraDevice::getResultMetadata(const Camera3RequestDescriptor &descriptor) cons
 
 	/*
 	 * \todo Keep this in sync with the actual number of entries.
-	 * Currently: 41 entries, 157 bytes
+	 * Currently: 42 entries, 157 bytes
 	 *
 	 * Reserve more space for the JPEG metadata set by the post-processor.
 	 * Currently:
@@ -1681,6 +1681,12 @@ CameraDevice::getResultMetadata(const Camera3RequestDescriptor &descriptor) cons
 	if (exposureTime)
 		resultMetadata->addEntry(ANDROID_SENSOR_EXPOSURE_TIME,
 					 *exposureTime * 1000ULL);
+
+	/* Report ISO 100 at unity analogue gain. */
+	const auto &analogueGain = metadata.get(controls::AnalogueGain);
+	if (analogueGain)
+		resultMetadata->addEntry(ANDROID_SENSOR_SENSITIVITY,
+					 static_cast<int32_t>(*analogueGain * 100 + 0.5f));
 
 	const auto &frameDuration = metadata.get(controls::FrameDuration);
 	if (frameDuration)
