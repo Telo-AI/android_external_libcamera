@@ -25,6 +25,10 @@
 #include <libcamera/geometry.h>
 #include <libcamera/property_ids.h>
 
+#ifdef __ANDROID__
+#include <cutils/properties.h>
+#endif
+
 #include "system/graphics.h"
 
 #include "camera_buffer.h"
@@ -297,7 +301,15 @@ CameraDevice::CameraDevice(unsigned int id, std::shared_ptr<Camera> camera)
 	maker_ = "libcamera";
 	model_ = "cameraModel";
 
-	/* \todo Support getting properties on Android */
+#ifdef __ANDROID__
+	char value[PROPERTY_VALUE_MAX];
+	if (property_get("ro.product.manufacturer", value, nullptr) > 0)
+		maker_ = value;
+	if (property_get("ro.product.model", value, nullptr) > 0)
+		model_ = value;
+	return;
+#endif
+
 	std::ifstream fstream("/var/cache/camera/camera.prop");
 	if (!fstream.is_open())
 		return;
