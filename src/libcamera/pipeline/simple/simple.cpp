@@ -1741,12 +1741,6 @@ int SimplePipelineHandler::start(Camera *camera, [[maybe_unused]] const ControlL
 						      &DelayedControls::applyControls);
 	}
 
-	ret = video->streamOn();
-	if (ret < 0) {
-		stop(camera);
-		return ret;
-	}
-
 	if (data->useConversion_) {
 		if (data->converter_)
 			ret = data->converter_->start();
@@ -1760,10 +1754,19 @@ int SimplePipelineHandler::start(Camera *camera, [[maybe_unused]] const ControlL
 			return ret;
 		}
 
-		/* Queue all internal buffers for capture. */
+		/*
+		 * Queue all internal buffers for capture before streaming starts,
+		 * so the first frames aren't dropped for lack of buffers.
+		 */
 		if (!data->rawStream_)
 			for (std::unique_ptr<FrameBuffer> &buffer : data->conversionBuffers_)
 				video->queueBuffer(buffer.get());
+	}
+
+	ret = video->streamOn();
+	if (ret < 0) {
+		stop(camera);
+		return ret;
 	}
 
 	return 0;
