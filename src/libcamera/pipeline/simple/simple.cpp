@@ -200,6 +200,8 @@ struct SimpleFrameInfo {
 	Request *request;
 	bool metadataRequired;
 	bool metadataProcessed;
+	/* Sequence number of the sensor frame processed for the request */
+	uint32_t sensorSequence = 0;
 };
 
 class SimpleFrames
@@ -971,9 +973,13 @@ void SimpleCameraData::imageBufferReady(FrameBuffer *buffer)
 			return;
 		}
 
-		if (converter_)
+		if (converter_) {
 			converter_->queueBuffers(buffer, conversionQueue_.front().outputs);
-		else
+		} else {
+			SimpleFrameInfo *info = frameInfo_.find(request->sequence());
+			if (info)
+				info->sensorSequence = buffer->metadata().sequence;
+
 			/*
 			 * request->sequence() cannot be retrieved from `buffer' inside
 			 * queueBuffers because unique_ptr's make buffer->request() invalid
@@ -981,6 +987,7 @@ void SimpleCameraData::imageBufferReady(FrameBuffer *buffer)
 			 */
 			swIsp_->queueBuffers(request->sequence(), buffer,
 					     conversionQueue_.front().outputs);
+		}
 
 		conversionQueue_.pop();
 		return;
@@ -1050,8 +1057,14 @@ void SimpleCameraData::conversionOutputDone(FrameBuffer *buffer)
 
 void SimpleCameraData::ispStatsReady(uint32_t frame, uint32_t bufferId)
 {
+	/*
+	 * Raw frames are dropped while no request waits for them, so look the
+	 * sensor controls up by the sensor frame, not by the request.
+	 */
+	SimpleFrameInfo *info = frameInfo_.find(frame);
+
 	swIsp_->processStats(frame, bufferId,
-			     delayedCtrls_->get(frame));
+			     delayedCtrls_->get(info ? info->sensorSequence : frame));
 }
 
 void SimpleCameraData::metadataReady(uint32_t frame, const ControlList &metadata)
